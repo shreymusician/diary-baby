@@ -1,3 +1,31 @@
+# DiaryBaby (MVP)
+
+Web-based diary app (mobile + laptop) with username/password login and calendar-based entries saved in MongoDB.
+
+## Setup
+
+1. Create `.env.local` based on `.env.local.example`.
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Run dev server:
+
+```bash
+npm run dev
+```
+
+Then open `http://localhost:3000`.
+
+## Features (MVP)
+
+- Register + login (cookie session)
+- Protected diary page
+- Pick a date and write an entry
+- Entries stored per-user per-day in MongoDB
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

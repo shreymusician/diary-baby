@@ -1,26 +1,663 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fff7fb;
+  --foreground: #221318;
+
+  --card: #ffffff;
+  --cardBorder: rgba(236, 72, 153, 0.18);
+  --muted: rgba(17, 24, 39, 0.65);
+
+  --sakura-50: #fff7fb;
+  --sakura-100: #ffeaf4;
+  --sakura-200: #ffd3e8;
+  --sakura-300: #ffb3d7;
+  --sakura-400: #ff86c1;
+  --sakura-500: #ff5aa8;
+  --sakura-600: #ec4899;
+  --sakura-700: #be185d;
+
+  /* Readable pink text: vibrant rose for contrast on glass/dark backgrounds */
+  --pink-text: #ff2f7a;
+  --pink-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 8px rgba(255, 255, 255, 0.2);
+  --pink-text-shadow-glass: 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 10px rgba(255, 255, 255, 0.25);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-nunito);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* MVP keeps a light, sakura theme (no dark mode). */
+
+/* ----- Full-bleed layout: no white side margins, background spans viewport ----- */
+/* Prevent horizontal scroll on small screens */
+html {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 0; /* allow flex/grid children to shrink below content */
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ----- Readable pink text: vibrant rose + subtle shadow (glass/dark contrast) ----- */
+.text-pink-600,
+.text-pink-700,
+.text-pink-800 {
+  color: var(--pink-text);
+  text-shadow: var(--pink-text-shadow);
+}
+
+/* Stronger separation inside glass so blur/transparency doesn't wash out text */
+div.sakura-card .text-pink-600,
+div.sakura-card .text-pink-700,
+div.sakura-card .text-pink-800,
+.sakura-glass-header .text-pink-600,
+.sakura-glass-header .text-pink-700,
+.sakura-glass-header .text-pink-800,
+.glass-login-card .text-pink-600,
+.glass-login-card .text-pink-700,
+.glass-login-card .text-pink-800 {
+  text-shadow: var(--pink-text-shadow-glass);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-nunito), serif;
+}
+
+.sakura-bg {
+  background:
+    radial-gradient(800px 500px at 10% 0%, rgba(236, 72, 153, 0.10), transparent 60%),
+    radial-gradient(700px 500px at 90% 10%, rgba(255, 90, 168, 0.10), transparent 55%),
+    radial-gradient(600px 450px at 50% 100%, rgba(255, 179, 215, 0.20), transparent 55%),
+    var(--background);
+}
+
+/* Full-bleed hero background: covers entire viewport edge-to-edge */
+.login-hero-bg {
+  background-image: url("/login-sakura-3d-girls.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+/* Register page only: dreamy sky / evening landscape (backgrounds/1163420.jpg) */
+.register-hero-bg {
+  background-image: url("/backgrounds/1163420.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+/* Frosted glass card: transparency, blur, inner highlight, border glow, top reflection, subtle droplets.
+   div.sakura-card used so these styles win over Tailwind/base overrides (log showed backdrop-filter: none, background: white). */
+div.sakura-card {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+    0 1px 0 rgba(255, 255, 255, 0.75) inset,
+    0 0 24px rgba(255, 255, 255, 0.12);
+  overflow: visible;
+}
+/* Soft top light reflection (glass thickness) */
+div.sakura-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.1) 22%,
+    transparent 45%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+/* Minimal water droplets (pseudo only, no layout impact) */
+div.sakura-card::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.35) 45%,
+    transparent 72%
+  );
+  box-shadow:
+    1px 1px 0 rgba(255, 255, 255, 0.65),
+    -0.5px -0.5px 0 rgba(0, 0, 0, 0.04),
+    22px 48px 0 -1px rgba(255, 255, 255, 0.3),
+    22px 48px 1px 0 rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  z-index: 0;
+}
+div.sakura-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Responsive glass cards: padding and margins from screen edges */
+@media (max-width: 768px) {
+  div.sakura-card {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+@media (max-width: 480px) {
+  div.sakura-card {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* Frosted glass for header elements (logo, avatar, welcome) — matches sakura-card */
+.sakura-glass-header {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+    0 1px 0 rgba(255, 255, 255, 0.75) inset,
+    0 0 24px rgba(255, 255, 255, 0.12);
+  overflow: visible;
+}
+.sakura-glass-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.1) 22%,
+    transparent 45%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+.sakura-glass-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .sakura-glass-header {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+@media (max-width: 480px) {
+  .sakura-glass-header {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* ----- Login: frosted glass + water droplets card ----- */
+.glass-login-card {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 248, 252, 0.14) 25%,
+    rgba(255, 240, 248, 0.10) 50%,
+    rgba(255, 255, 255, 0.08) 75%,
+    rgba(248, 240, 244, 0.06) 100%
+  );
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.10),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    0 16px 48px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 2px 4px rgba(255, 255, 255, 0.2),
+    inset 0 -3px 12px rgba(0, 0, 0, 0.05),
+    inset 0 -1px 0 rgba(255, 182, 193, 0.12);
+  overflow: visible;
+}
+
+.glass-login-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 15% 25%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.1) 28%, transparent 48%),
+    radial-gradient(circle at 15% 25%, transparent 0%, rgba(255, 255, 255, 0.2) 18%, transparent 38%),
+    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.07) 24%, transparent 44%),
+    radial-gradient(circle at 82% 18%, transparent 0%, rgba(255, 255, 255, 0.14) 14%, transparent 30%),
+    radial-gradient(circle at 25% 72%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 22%, transparent 40%),
+    radial-gradient(circle at 25% 72%, transparent 0%, rgba(255, 255, 255, 0.12) 12%, transparent 28%),
+    radial-gradient(circle at 70% 65%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 22%, transparent 42%),
+    radial-gradient(circle at 70% 65%, transparent 0%, rgba(255, 255, 255, 0.16) 16%, transparent 34%),
+    radial-gradient(circle at 48% 42%, rgba(255, 255, 255, 0.2) 0%, transparent 30%),
+    radial-gradient(circle at 90% 55%, rgba(255, 255, 255, 0.22) 0%, transparent 28%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+.glass-login-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 255, 255, 0.05) 46%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.05) 54%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  animation: glass-shimmer 10s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes glass-shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+.glass-login-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .glass-login-card {
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+}
+
+@media (max-width: 480px) {
+  .glass-login-card {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.glass-login-card label {
+  text-shadow: 0 0 24px rgba(255, 255, 255, 0.4), 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+/* Gratitudes dropdown animation */
+.gratitudes-collapse {
+  overflow: hidden;
+  transition: max-height 250ms ease-out;
+}
+
+.gratitudes-closed {
+  max-height: 0;
+}
+
+.gratitudes-open {
+  max-height: 600px; /* large enough for 10 rows */
+}
+
+.gratitude-item {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.gratitudes-items-open .gratitude-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ----- Sparkle overlay (login/hero backgrounds) ----- */
+.sparkle-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Soft diagonal light shimmer — occasional, slow sweep across background */
+.bg-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 240, 248, 0.06) 50%,
+    rgba(255, 255, 255, 0.03) 55%,
+    transparent 65%,
+    transparent 100%
+  );
+  background-size: 220% 220%;
+  background-position: 0% 0%;
+  animation: bg-shine-sweep 22s 5s ease-in-out infinite;
+  will-change: background-position;
+}
+
+@keyframes bg-shine-sweep {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+.sparkle {
+  --sparkle-delay: 0s;
+  --sparkle-duration: 14s;
+  --sparkle-drift-x: 0px;
+  --sparkle-drift-y: 0px;
+  --sparkle-blur: 0.5px;
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, 0.98),
+    rgba(255, 235, 245, 0.85) 35%,
+    rgba(255, 192, 203, 0.5) 65%,
+    transparent
+  );
+  box-shadow:
+    0 0 8px 3px rgba(255, 255, 255, 0.55),
+    0 0 16px 6px rgba(255, 182, 193, 0.3);
+  filter: blur(var(--sparkle-blur));
+  animation: sparkle-float var(--sparkle-duration) var(--sparkle-delay) ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* Gentle twinkle: fade in → brighten → fade out with subtle scale */
+.sparkle--twinkle {
+  animation:
+    sparkle-float var(--sparkle-duration) var(--sparkle-delay) ease-in-out infinite,
+    sparkle-twinkle 5s var(--sparkle-delay) ease-in-out infinite;
+}
+
+@keyframes sparkle-float {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translate(0, 0);
+  }
+  25% {
+    opacity: 0.6;
+    transform: translate(
+      calc(var(--sparkle-drift-x) * 0.5),
+      calc(var(--sparkle-drift-y) * 0.5)
+    );
+  }
+  50% {
+    opacity: 0.82;
+    transform: translate(var(--sparkle-drift-x), var(--sparkle-drift-y));
+  }
+  75% {
+    opacity: 0.5;
+    transform: translate(
+      calc(var(--sparkle-drift-x) * 0.6),
+      calc(var(--sparkle-drift-y) * 0.6)
+    );
+  }
+}
+
+@keyframes sparkle-twinkle {
+  0%,
+  78%,
+  100% {
+    filter: blur(var(--sparkle-blur)) brightness(1);
+    box-shadow:
+      0 0 8px 3px rgba(255, 255, 255, 0.55),
+      0 0 16px 6px rgba(255, 182, 193, 0.3);
+  }
+  85% {
+    filter: blur(var(--sparkle-blur)) brightness(1.08);
+  }
+  88%,
+  92% {
+    filter: blur(var(--sparkle-blur)) brightness(1.18);
+    box-shadow:
+      0 0 12px 5px rgba(255, 255, 255, 0.8),
+      0 0 24px 10px rgba(255, 182, 193, 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-shine {
+    animation: none;
+    background-position: 50% 50%;
+    opacity: 0.5;
+  }
+  .sparkle {
+    animation: none;
+    opacity: 0.4;
+  }
+  .sparkle--twinkle {
+    animation: none;
+    opacity: 0.45;
+  }
+  .glass-login-card::after {
+    animation: none;
+  }
+}
+
+/* ----- Custom cursor: triangular pointer + soft glow + sparkle trail ----- */
+body[data-custom-cursor] {
+  cursor: none;
+}
+
+body[data-custom-cursor] * {
+  cursor: none;
+}
+
+.custom-cursor-container {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Soft glow trail layer (behind pointer and sparkles) */
+.custom-cursor-trail-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.custom-cursor-trail-dot {
+  position: fixed;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 182, 193, 0.5),
+    rgba(255, 105, 180, 0.25) 45%,
+    rgba(255, 77, 141, 0.12) 70%,
+    transparent
+  );
+  box-shadow: 0 0 20px 8px rgba(255, 107, 157, 0.2);
+  filter: blur(4px);
+  opacity: var(--trail-opacity, 0.3);
+  animation: trail-fade-out var(--trail-duration, 900ms) ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes trail-fade-out {
+  from {
+    opacity: var(--trail-opacity, 0.3);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+}
+
+.custom-cursor-pointer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  transform-origin: 0 0; /* scale from tip so cursor stays accurate */
+  transition: filter 0.2s ease, transform 0.15s ease-out;
+  will-change: transform;
+}
+
+.custom-cursor-pointer-svg {
+  display: block;
+  /* Crisp shape: no blur on the pointer; glow is diffused separately */
+  shape-rendering: geometricPrecision;
+  filter:
+    /* Subtle dark edge for contrast on light and bright backgrounds */
+    drop-shadow(0 0 0 1px rgba(80, 20, 45, 0.22))
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12))
+    /* Soft pink glow aura (diffused, elegant) */
+    drop-shadow(0 0 10px 4px rgba(255, 77, 141, 0.22))
+    drop-shadow(0 0 18px 8px rgba(255, 107, 157, 0.18));
+}
+
+.custom-cursor-pointer--card .custom-cursor-pointer-svg {
+  filter:
+    drop-shadow(0 0 0 1px rgba(80, 20, 45, 0.28))
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14))
+    drop-shadow(0 0 12px 5px rgba(255, 77, 141, 0.32))
+    drop-shadow(0 0 22px 10px rgba(255, 107, 157, 0.24));
+}
+
+.custom-cursor-pointer--interactive .custom-cursor-pointer-svg {
+  filter:
+    drop-shadow(0 0 0 1px rgba(80, 20, 45, 0.28))
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14))
+    drop-shadow(0 0 12px 5px rgba(255, 77, 141, 0.35))
+    drop-shadow(0 0 20px 10px rgba(255, 107, 157, 0.26));
+}
+
+.custom-cursor-sparkle {
+  position: fixed;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 230, 240, 0.6) 50%,
+    rgba(255, 182, 193, 0.25) 80%,
+    transparent
+  );
+  box-shadow: 0 0 6px 2px rgba(255, 182, 193, 0.4);
+  animation: sparkle-fade-out var(--sparkle-duration, 420ms) ease-out forwards;
+  opacity: var(--sparkle-opacity, 0.5);
+  pointer-events: none;
+}
+
+@keyframes sparkle-fade-out {
+  from {
+    opacity: var(--sparkle-opacity, 0.5);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-cursor-pointer {
+    transition: none;
+  }
+  .custom-cursor-pointer--interactive {
+    /* scale still applied via JS; no animation */
+  }
+}
+
+/* ----- Responsive typography: scale headings on small screens ----- */
+.responsive-title {
+  font-size: clamp(1.5rem, 5vw + 1rem, 1.875rem);
+}
+
+.responsive-title-lg {
+  font-size: clamp(1.25rem, 4vw + 0.75rem, 1.5rem);
+}
+
+/* ----- Touch-friendly: ensure tap targets and spacing ----- */
+@media (pointer: coarse) {
+  /* Buttons/inputs get min 44px touch target via components */
+  .touch-target-min {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
